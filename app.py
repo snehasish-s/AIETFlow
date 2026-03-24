@@ -62,7 +62,8 @@ def _seed_default_admin(app):
         db.session.commit()
         print('Default admin created: admin@teamflow.com / admin123')
 
+# Export the app instance globally for Vercel and other WSGI servers
+app = create_app()
 
 if __name__ == '__main__':
-    app = create_app()
     app.run(debug=True)
