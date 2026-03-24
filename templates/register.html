@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Register – TEAM FLOW{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="auth-card animate-fade-up">
+          <div class="auth-header text-center mb-4">
+            <div class="auth-icon-wrap"><i class="bi bi-person-plus-fill"></i></div>
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-sub">Join the hardware sharing revolution</p>
+          </div>
+          <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+            <div class="mb-3">
+              <label class="form-label tf-label">Full Name</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                <input type="text" name="name" class="form-control tf-input" placeholder="Your full name" required autofocus/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label tf-label">Email Address</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                <input type="email" name="email" class="form-control tf-input" placeholder="you@college.edu" required/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label tf-label">College / Institution</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-building-fill"></i></span>
+                <input type="text" name="college" class="form-control tf-input" placeholder="Your college name" required/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label tf-label">Account Type</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-shield-fill"></i></span>
+                <select name="role" class="form-select tf-input">
+                  <option value="student">🎓 Student</option>
+                  <option value="admin">👨‍💼 College Admin</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label tf-label">Password</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="password" id="regPassword" class="form-control tf-input" placeholder="Minimum 6 characters" required minlength="6"/>
+                <span class="input-group-text toggle-pw" id="toggleRegPw" style="cursor:pointer"><i class="bi bi-eye-fill"></i></span>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label tf-label">Confirm Password</label>
+              <div class="input-group tf-input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="confirm_password" id="confirmPassword" class="form-control tf-input" placeholder="Re-enter password" required/>
+              </div>
+              <div id="pwMatch" class="form-text mt-1"></div>
+            </div>
+            <button type="submit" class="btn tf-btn-primary w-100 btn-lg" id="regBtn">
+              <span class="btn-text"><i class="bi bi-person-check-fill me-2"></i>Create Account</span>
+              <span class="btn-spinner d-none"><span class="spinner-border spinner-border-sm me-2"></span>Creating...</span>
+            </button>
+          </form>
+          <hr class="auth-divider my-4"/>
+          <p class="text-center auth-footer-text">
+            Already have an account? <a href="{{ url_for('auth.login') }}" class="tf-link">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('toggleRegPw').addEventListener('click', function() {
+    const pw = document.getElementById('regPassword');
+    const icon = this.querySelector('i');
+    if (pw.type === 'password') { pw.type = 'text'; icon.className = 'bi bi-eye-slash-fill'; }
+    else { pw.type = 'password'; icon.className = 'bi bi-eye-fill'; }
+  });
+  document.getElementById('confirmPassword').addEventListener('input', function() {
+    const match = document.getElementById('pwMatch');
+    const pw = document.getElementById('regPassword').value;
+    if (this.value && this.value === pw) {
+      match.innerHTML = '<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Passwords match</span>';
+    } else if (this.value) {
+      match.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Passwords do not match</span>';
+    } else { match.innerHTML = ''; }
+  });
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const pw = document.getElementById('regPassword').value;
+    const cpw = document.getElementById('confirmPassword').value;
+    if (pw !== cpw) { e.preventDefault(); return; }
+    document.querySelector('.btn-text').classList.add('d-none');
+    document.querySelector('.btn-spinner').classList.remove('d-none');
+  });
+</script>
+{% endblock %}

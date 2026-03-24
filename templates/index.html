@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}TEAM FLOW – Engineering Hardware Sharing Network{% endblock %}
+
+{% block content %}
+
+<!-- ─── Hero ──────────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-animation"></div>
+  <div class="container text-center hero-content">
+    <div class="hero-badge animate-fade-up">🔧 Open Hardware Network</div>
+    <h1 class="hero-title animate-fade-up delay-1">
+      Share Hardware.<br/>
+      <span class="gradient-text">Build Together.</span>
+    </h1>
+    <p class="hero-subtitle animate-fade-up delay-2">
+      TEAM FLOW connects engineering students across colleges to borrow, share, and collaborate on hardware resources — from Arduino kits to robotics sensors.
+    </p>
+    <div class="hero-actions animate-fade-up delay-3">
+      <a href="{{ url_for('auth.register') }}" class="btn tf-btn-primary btn-lg pulse-btn">
+        <i class="bi bi-rocket-takeoff-fill me-2"></i>Get Started Free
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn tf-btn-outline btn-lg ms-3">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </a>
+    </div>
+    <!-- Floating hardware icons -->
+    <div class="floating-icons">
+      <span class="fi fi-1"><i class="bi bi-cpu-fill"></i></span>
+      <span class="fi fi-2"><i class="bi bi-gear-fill"></i></span>
+      <span class="fi fi-3"><i class="bi bi-motherboard-fill"></i></span>
+      <span class="fi fi-4"><i class="bi bi-broadcast-pin"></i></span>
+      <span class="fi fi-5"><i class="bi bi-lightning-charge-fill"></i></span>
+      <span class="fi fi-6"><i class="bi bi-robot"></i></span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Stats Bar ─────────────────────────────────────────────────────────── -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card animate-count" data-target="500">
+          <span class="stat-num" id="stat1">500+</span>
+          <span class="stat-label">Hardware Items</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card animate-count" data-target="1200">
+          <span class="stat-num" id="stat2">1,200+</span>
+          <span class="stat-label">Students</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card animate-count" data-target="35">
+          <span class="stat-num" id="stat3">35+</span>
+          <span class="stat-label">Colleges</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card animate-count" data-target="3000">
+          <span class="stat-num" id="stat4">3,000+</span>
+          <span class="stat-label">Successful Borrows</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Features ──────────────────────────────────────────────────────────── -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">Why <span class="gradient-text">TEAM FLOW</span>?</h2>
+      <p class="section-sub">Everything you need to collaborate on hardware projects</p>
+    </div>
+    <div class="row g-4 mt-3">
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-search feat-icon"></i></div>
+          <h4>Browse Hardware</h4>
+          <p>Search by category, college or name. Filter Arduino, Sensors, Robotics, and more across all partner colleges.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-send-fill feat-icon"></i></div>
+          <h4>Request Instantly</h4>
+          <p>Submit borrow requests with a single click. Track your request status from pending to approved in real time.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-shield-check-fill feat-icon"></i></div>
+          <h4>Admin Controlled</h4>
+          <p>College admins manage their inventory, approve requests, and track returns with a powerful dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-bar-chart-fill feat-icon"></i></div>
+          <h4>Live Stats</h4>
+          <p>See availability counts, request history, and return schedules. Always know what's available.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-people-fill feat-icon"></i></div>
+          <h4>Multi-College</h4>
+          <p>A single platform for all partner engineering colleges. Students can access hardware from any joined college.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card tilt-card">
+          <div class="feat-icon-wrap"><i class="bi bi-cloud-check-fill feat-icon"></i></div>
+          <h4>Cloud Powered</h4>
+          <p>Backed by PostgreSQL cloud database. Fast, reliable, always online — access from anywhere.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Categories ────────────────────────────────────────────────────────── -->
+<section class="categories-section">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">Hardware <span class="gradient-text">Categories</span></h2>
+    </div>
+    <div class="row g-3 mt-3 justify-content-center">
+      {% set cats = [
+        ('Arduino', 'bi-cpu-fill', '#7c3aed'),
+        ('Sensors', 'bi-broadcast-pin', '#0ea5e9'),
+        ('Robotics', 'bi-robot', '#10b981'),
+        ('Raspberry Pi', 'bi-motherboard-fill', '#f59e0b'),
+        ('Power Tools', 'bi-lightning-charge-fill', '#ef4444'),
+        ('3D Printing', 'bi-layers-fill', '#8b5cf6'),
+        ('Networking', 'bi-wifi', '#06b6d4'),
+        ('Oscilloscopes', 'bi-activity', '#f97316'),
+      ] %}
+      {% for name, icon, color in cats %}
+      <div class="col-6 col-md-3 col-lg-3">
+        <div class="cat-chip" style="--chip-color: {{ color }}">
+          <i class="bi {{ icon }}"></i> {{ name }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container text-center">
+    <h2 class="cta-title animate-fade-up">Ready to <span class="gradient-text">collaborate</span>?</h2>
+    <p class="cta-sub animate-fade-up delay-1">Join thousands of engineering students already using TEAM FLOW.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn tf-btn-primary btn-lg animate-fade-up delay-2 pulse-btn">
+      <i class="bi bi-person-plus-fill me-2"></i>Create Free Account
+    </a>
+  </div>
+</section>
+
+{% endblock %}

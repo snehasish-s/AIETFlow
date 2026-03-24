@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – TEAM FLOW{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+
+    <div class="page-header animate-fade-up">
+      <div>
+        <h1 class="page-title"><i class="bi bi-shield-fill-check me-2"></i>Admin Dashboard</h1>
+        <p class="page-sub">{{ current_user.college }} &nbsp;·&nbsp; Admin Panel</p>
+      </div>
+      <a href="{{ url_for('admin.hardware_add') }}" class="btn tf-btn-primary">
+        <i class="bi bi-plus-circle-fill me-2"></i>Add Hardware
+      </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-4 mt-1">
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-1" style="--accent:#7c3aed">
+          <div class="scd-icon"><i class="bi bi-tools"></i></div>
+          <div class="scd-num">{{ total_hw }}</div>
+          <div class="scd-label">Hardware Items</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-2" style="--accent:#0ea5e9">
+          <div class="scd-icon"><i class="bi bi-people-fill"></i></div>
+          <div class="scd-num">{{ total_users }}</div>
+          <div class="scd-label">Students</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-3" style="--accent:#f59e0b">
+          <div class="scd-icon"><i class="bi bi-hourglass-split"></i></div>
+          <div class="scd-num">{{ pending_req }}</div>
+          <div class="scd-label">Pending Requests</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-4" style="--accent:#10b981">
+          <div class="scd-icon"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="scd-num">{{ approved_req }}</div>
+          <div class="scd-label">Approved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <a href="{{ url_for('admin.hardware_list') }}" class="admin-quick-link animate-fade-up delay-1">
+          <i class="bi bi-tools"></i>
+          <span>Manage Hardware</span>
+          <i class="bi bi-arrow-right-circle-fill ms-auto"></i>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('admin.requests_list') }}?status=pending" class="admin-quick-link animate-fade-up delay-2">
+          <i class="bi bi-inbox-fill"></i>
+          <span>Pending Requests</span>
+          {% if pending_req > 0 %}<span class="ql-badge">{{ pending_req }}</span>{% endif %}
+          <i class="bi bi-arrow-right-circle-fill ms-auto"></i>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('admin.users_list') }}" class="admin-quick-link animate-fade-up delay-3">
+          <i class="bi bi-people-fill"></i>
+          <span>View Students</span>
+          <i class="bi bi-arrow-right-circle-fill ms-auto"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="tf-card mt-5 animate-fade-up delay-2">
+      <div class="tf-card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Borrow Requests</h5>
+        <a href="{{ url_for('admin.requests_list') }}" class="btn tf-btn-outline btn-sm">View All</a>
+      </div>
+      <div class="tf-card-body">
+        {% if recent_requests %}
+        <div class="table-responsive">
+          <table class="table tf-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Hardware</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in recent_requests %}
+              <tr class="table-row-anim">
+                <td><span class="req-id">#{{ req.id }}</span></td>
+                <td>
+                  <div>{{ req.student.name }}</div>
+                  <small class="text-muted">{{ req.student.college }}</small>
+                </td>
+                <td>
+                  <div>{{ req.hardware.name }}</div>
+                  <small class="text-muted">{{ req.hardware.category }}</small>
+                </td>
+                <td>
+                  {% if req.status == 'pending' %}
+                    <span class="badge tf-badge-warning">Pending</span>
+                  {% elif req.status == 'approved' %}
+                    <span class="badge tf-badge-success">Approved</span>
+                  {% else %}
+                    <span class="badge tf-badge-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td>{{ req.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                  {% if req.status == 'pending' %}
+                  <div class="d-flex gap-2">
+                    <form method="POST" action="{{ url_for('admin.approve_request', req_id=req.id) }}">
+                      <button type="submit" class="btn btn-sm tf-btn-success"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_request', req_id=req.id) }}">
+                      <button type="submit" class="btn btn-sm tf-btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                    </form>
+                  </div>
+                  {% elif req.status == 'approved' and req.return_status == 'not_returned' %}
+                  <form method="POST" action="{{ url_for('admin.mark_returned', req_id=req.id) }}">
+                    <button type="submit" class="btn btn-sm tf-btn-outline"><i class="bi bi-arrow-return-left me-1"></i>Mark Returned</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox empty-icon"></i>
+          <h5>No requests yet</h5>
+          <p>Borrow requests will appear here once students start requesting hardware.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

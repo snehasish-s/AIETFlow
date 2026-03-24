@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Hardware – Admin{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+
+        <div class="page-header animate-fade-up">
+          <div>
+            <h1 class="page-title">
+              <i class="bi bi-{% if action == 'Add' %}plus-circle-fill{% else %}pencil-fill{% endif %} me-2"></i>
+              {{ action }} Hardware
+            </h1>
+            <p class="page-sub">{% if action == 'Add' %}Add a new item to your hardware inventory{% else %}Update the details for this hardware item{% endif %}</p>
+          </div>
+          <a href="{{ url_for('admin.hardware_list') }}" class="btn tf-btn-outline">
+            <i class="bi bi-arrow-left me-2"></i>Back
+          </a>
+        </div>
+
+        <div class="tf-card animate-fade-up delay-1">
+          <div class="tf-card-body">
+            <form method="POST">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label class="tf-label">Hardware Name <span class="text-danger">*</span></label>
+                  <div class="input-group tf-input-group">
+                    <span class="input-group-text"><i class="bi bi-tools"></i></span>
+                    <input type="text" name="name" class="form-control tf-input"
+                           placeholder="e.g. Arduino Uno R3"
+                           value="{{ item.name if item else '' }}" required/>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="tf-label">Category <span class="text-danger">*</span></label>
+                  <div class="input-group tf-input-group">
+                    <span class="input-group-text"><i class="bi bi-tag-fill"></i></span>
+                    <input type="text" name="category" class="form-control tf-input"
+                           list="categoryList"
+                           placeholder="e.g. Arduino, Sensors, Robotics"
+                           value="{{ item.category if item else '' }}" required/>
+                    <datalist id="categoryList">
+                      <option value="Arduino"/>
+                      <option value="Sensors"/>
+                      <option value="Robotics"/>
+                      <option value="Raspberry Pi"/>
+                      <option value="Power Tools"/>
+                      <option value="3D Printing"/>
+                      <option value="Networking"/>
+                      <option value="Oscilloscopes"/>
+                      <option value="Microcontrollers"/>
+                      <option value="Motors"/>
+                    </datalist>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="tf-label">College / Institution <span class="text-danger">*</span></label>
+                  <div class="input-group tf-input-group">
+                    <span class="input-group-text"><i class="bi bi-building-fill"></i></span>
+                    <input type="text" name="college" class="form-control tf-input"
+                           placeholder="Your college name"
+                           value="{{ item.college if item else current_user.college }}" required/>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="tf-label">Quantity Available <span class="text-danger">*</span></label>
+                  <div class="input-group tf-input-group">
+                    <span class="input-group-text"><i class="bi bi-box-seam-fill"></i></span>
+                    <input type="number" name="quantity" class="form-control tf-input"
+                           placeholder="Number of units"
+                           value="{{ item.quantity if item else 1 }}" min="0" required/>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="tf-label">Description</label>
+                  <div class="input-group tf-input-group" style="align-items:flex-start">
+                    <span class="input-group-text pt-2"><i class="bi bi-card-text"></i></span>
+                    <textarea name="description" class="form-control tf-input" rows="4"
+                              placeholder="Brief description of the hardware, condition, specs...">{{ item.description if item else '' }}</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 mt-4 justify-content-end">
+                <a href="{{ url_for('admin.hardware_list') }}" class="btn tf-btn-outline px-4">Cancel</a>
+                <button type="submit" class="btn tf-btn-primary px-5">
+                  <i class="bi bi-{% if action == 'Add' %}plus-circle-fill{% else %}check-circle-fill{% endif %} me-2"></i>
+                  {{ action }} Hardware
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

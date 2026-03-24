@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard – TEAM FLOW{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="page-header animate-fade-up">
+      <div>
+        <h1 class="page-title">👋 Hey, {{ current_user.name.split()[0] }}!</h1>
+        <p class="page-sub">{{ current_user.college }} &nbsp;·&nbsp; Student Dashboard</p>
+      </div>
+      <a href="{{ url_for('student.hardware_list') }}" class="btn tf-btn-primary">
+        <i class="bi bi-plus-circle-fill me-2"></i>Browse Hardware
+      </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-4 mt-1">
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-1" style="--accent:#7c3aed">
+          <div class="scd-icon"><i class="bi bi-collection-fill"></i></div>
+          <div class="scd-num">{{ total }}</div>
+          <div class="scd-label">Total Requests</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-2" style="--accent:#f59e0b">
+          <div class="scd-icon"><i class="bi bi-hourglass-split"></i></div>
+          <div class="scd-num">{{ pending }}</div>
+          <div class="scd-label">Pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-3" style="--accent:#10b981">
+          <div class="scd-icon"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="scd-num">{{ approved }}</div>
+          <div class="scd-label">Approved</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-dash animate-fade-up delay-4" style="--accent:#ef4444">
+          <div class="scd-icon"><i class="bi bi-x-circle-fill"></i></div>
+          <div class="scd-num">{{ rejected }}</div>
+          <div class="scd-label">Rejected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="tf-card mt-5 animate-fade-up delay-2">
+      <div class="tf-card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>My Borrow Requests</h5>
+        <a href="{{ url_for('student.hardware_list') }}" class="btn tf-btn-outline btn-sm">+ New Request</a>
+      </div>
+      <div class="tf-card-body">
+        {% if requests %}
+        <div class="table-responsive">
+          <table class="table tf-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Hardware</th>
+                <th>College</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Return Date</th>
+                <th>Returned</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests %}
+              <tr class="table-row-anim">
+                <td><span class="req-id">#{{ req.id }}</span></td>
+                <td>
+                  <div class="hw-name">{{ req.hardware.name }}</div>
+                  <small class="hw-cat text-muted">{{ req.hardware.category }}</small>
+                </td>
+                <td><i class="bi bi-building me-1"></i>{{ req.hardware.college }}</td>
+                <td>
+                  {% if req.status == 'pending' %}
+                    <span class="badge tf-badge-warning"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                  {% elif req.status == 'approved' %}
+                    <span class="badge tf-badge-success"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+                  {% else %}
+                    <span class="badge tf-badge-danger"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+                  {% endif %}
+                </td>
+                <td>{{ req.duration_days }} days</td>
+                <td>
+                  {% if req.return_date %}
+                    {{ req.return_date.strftime('%d %b %Y') }}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if req.return_status == 'returned' %}
+                    <span class="badge tf-badge-success">Returned</span>
+                  {% elif req.status == 'approved' %}
+                    <span class="badge tf-badge-warning">Pending</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if req.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('student.cancel_request', request_id=req.id) }}" onsubmit="return confirm('Cancel this request?')">
+                    <button type="submit" class="btn btn-sm tf-btn-danger">
+                      <i class="bi bi-x-lg"></i> Cancel
+                    </button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox empty-icon"></i>
+          <h5>No requests yet</h5>
+          <p>Browse available hardware and submit your first borrow request!</p>
+          <a href="{{ url_for('student.hardware_list') }}" class="btn tf-btn-primary mt-2">
+            <i class="bi bi-search me-2"></i>Browse Hardware
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

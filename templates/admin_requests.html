@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Manage Requests – Admin{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+
+    <div class="page-header animate-fade-up">
+      <div>
+        <h1 class="page-title"><i class="bi bi-inbox-fill me-2"></i>Borrow Requests</h1>
+        <p class="page-sub">Approve, reject, and track hardware borrow requests</p>
+      </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="filter-tabs animate-fade-up delay-1 mb-4">
+      <a href="{{ url_for('admin.requests_list') }}" class="filter-tab {% if not status_filter %}active{% endif %}">All</a>
+      <a href="{{ url_for('admin.requests_list') }}?status=pending" class="filter-tab {% if status_filter == 'pending' %}active{% endif %}">
+        <i class="bi bi-hourglass-split me-1"></i>Pending
+      </a>
+      <a href="{{ url_for('admin.requests_list') }}?status=approved" class="filter-tab {% if status_filter == 'approved' %}active{% endif %}">
+        <i class="bi bi-check-circle-fill me-1"></i>Approved
+      </a>
+      <a href="{{ url_for('admin.requests_list') }}?status=rejected" class="filter-tab {% if status_filter == 'rejected' %}active{% endif %}">
+        <i class="bi bi-x-circle-fill me-1"></i>Rejected
+      </a>
+    </div>
+
+    <div class="tf-card animate-fade-up delay-2">
+      <div class="tf-card-body">
+        {% if requests %}
+        <div class="table-responsive">
+          <table class="table tf-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Hardware</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Return By</th>
+                <th>Returned</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests %}
+              <tr class="table-row-anim">
+                <td><span class="req-id">#{{ req.id }}</span></td>
+                <td>
+                  <div class="fw-600">{{ req.student.name }}</div>
+                  <small class="text-muted">{{ req.student.email }}</small><br>
+                  <small class="text-muted">{{ req.student.college }}</small>
+                </td>
+                <td>
+                  <div class="fw-600">{{ req.hardware.name }}</div>
+                  <small class="text-muted">{{ req.hardware.category }}</small>
+                </td>
+                <td>{{ req.duration_days }} days</td>
+                <td>
+                  {% if req.status == 'pending' %}
+                    <span class="badge tf-badge-warning"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                  {% elif req.status == 'approved' %}
+                    <span class="badge tf-badge-success"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+                  {% else %}
+                    <span class="badge tf-badge-danger"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if req.return_date %}
+                    <span class="{% if req.return_date < now %}text-danger fw-600{% endif %}">
+                      {{ req.return_date.strftime('%d %b %Y') }}
+                    </span>
+                  {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>
+                  {% if req.return_status == 'returned' %}
+                    <span class="badge tf-badge-success"><i class="bi bi-check2 me-1"></i>Yes</span>
+                  {% elif req.status == 'approved' %}
+                    <span class="badge tf-badge-warning">No</span>
+                  {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>
+                  {% if req.notes %}
+                  <span data-bs-toggle="tooltip" title="{{ req.notes }}">
+                    <i class="bi bi-chat-text-fill text-muted"></i>
+                  </span>
+                  {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+                <td>
+                  {% if req.status == 'pending' %}
+                  <div class="d-flex gap-1 flex-wrap">
+                    <form method="POST" action="{{ url_for('admin.approve_request', req_id=req.id) }}">
+                      <button type="submit" class="btn btn-sm tf-btn-success"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_request', req_id=req.id) }}">
+                      <button type="submit" class="btn btn-sm tf-btn-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                    </form>
+                  </div>
+                  {% elif req.status == 'approved' and req.return_status == 'not_returned' %}
+                  <form method="POST" action="{{ url_for('admin.mark_returned', req_id=req.id) }}">
+                    <button type="submit" class="btn btn-sm tf-btn-outline">
+                      <i class="bi bi-arrow-return-left me-1"></i>Returned
+                    </button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox empty-icon"></i>
+          <h5>No requests found</h5>
+          <p>No requests match the selected filter.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const tooltipEls = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+tooltipEls.forEach(el => new bootstrap.Tooltip(el));
+// Inject `now` for return date comparison
+</script>
+{% endblock %}

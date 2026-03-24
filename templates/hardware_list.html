@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Hardware – TEAM FLOW{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+
+    <div class="page-header animate-fade-up">
+      <div>
+        <h1 class="page-title"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Hardware Inventory</h1>
+        <p class="page-sub">Browse and request hardware from partner colleges</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar tf-card animate-fade-up delay-1 mb-4">
+      <form method="GET" action="{{ url_for('student.hardware_list') }}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="tf-label">Search</label>
+          <div class="input-group tf-input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="search" class="form-control tf-input" placeholder="Search hardware..." value="{{ search }}"/>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="tf-label">Category</label>
+          <select name="category" class="form-select tf-input">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="tf-label">College</label>
+          <select name="college" class="form-select tf-input">
+            <option value="">All Colleges</option>
+            {% for col in colleges %}
+            <option value="{{ col }}" {% if selected_college == col %}selected{% endif %}>{{ col }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn tf-btn-primary flex-fill"><i class="bi bi-funnel-fill me-1"></i>Filter</button>
+          <a href="{{ url_for('student.hardware_list') }}" class="btn tf-btn-outline"><i class="bi bi-x-lg"></i></a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Hardware Grid -->
+    {% if hardware_items %}
+    <div class="row g-4">
+      {% for hw in hardware_items %}
+      <div class="col-md-6 col-lg-4 animate-fade-up">
+        <div class="hw-card tilt-card h-100">
+          <div class="hw-card-top">
+            <div class="hw-icon-wrap">
+              {% if hw.category == 'Arduino' %}<i class="bi bi-cpu-fill"></i>
+              {% elif hw.category == 'Sensors' %}<i class="bi bi-broadcast-pin"></i>
+              {% elif hw.category == 'Robotics' %}<i class="bi bi-robot"></i>
+              {% elif hw.category == 'Raspberry Pi' %}<i class="bi bi-motherboard-fill"></i>
+              {% elif hw.category == 'Power Tools' %}<i class="bi bi-lightning-charge-fill"></i>
+              {% elif hw.category == '3D Printing' %}<i class="bi bi-layers-fill"></i>
+              {% else %}<i class="bi bi-tools"></i>{% endif %}
+            </div>
+            <span class="hw-status-badge {% if hw.status == 'Available' %}badge-avail{% else %}badge-unavail{% endif %}">
+              {{ hw.status }}
+            </span>
+          </div>
+          <div class="hw-card-body">
+            <div class="hw-cat-tag">{{ hw.category }}</div>
+            <h5 class="hw-title">{{ hw.name }}</h5>
+            <p class="hw-desc">{{ hw.description or 'No description provided.' }}</p>
+            <div class="hw-meta">
+              <span><i class="bi bi-building me-1"></i>{{ hw.college }}</span>
+              <span><i class="bi bi-box-seam me-1"></i>{{ hw.quantity }} available</span>
+            </div>
+          </div>
+          <div class="hw-card-footer">
+            {% if hw.status == 'Available' and hw.quantity > 0 %}
+            <button class="btn tf-btn-primary w-100" data-bs-toggle="modal" data-bs-target="#requestModal{{ hw.id }}">
+              <i class="bi bi-send-fill me-2"></i>Request to Borrow
+            </button>
+            {% else %}
+            <button class="btn tf-btn-outline w-100" disabled>
+              <i class="bi bi-slash-circle me-2"></i>Not Available
+            </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Request Modal -->
+        <div class="modal fade" id="requestModal{{ hw.id }}" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content tf-modal">
+              <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-send-fill me-2"></i>Request: {{ hw.name }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('student.request_borrow', hardware_id=hw.id) }}">
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="tf-label">Borrow Duration (days)</label>
+                    <input type="number" name="duration" class="form-control tf-input" value="7" min="1" max="30" required/>
+                  </div>
+                  <div class="mb-3">
+                    <label class="tf-label">Notes (Optional)</label>
+                    <textarea name="notes" class="form-control tf-input" rows="3" placeholder="Purpose of borrowing..."></textarea>
+                  </div>
+                  <div class="alert alert-info tf-alert-info py-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Hardware from <strong>{{ hw.college }}</strong>. Admin will approve your request.
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn tf-btn-outline" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn tf-btn-primary"><i class="bi bi-send-fill me-2"></i>Submit Request</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state animate-fade-up">
+      <i class="bi bi-search empty-icon"></i>
+      <h5>No hardware found</h5>
+      <p>Try adjusting your filters or search query.</p>
+      <a href="{{ url_for('student.hardware_list') }}" class="btn tf-btn-outline mt-2">Clear Filters</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
